@@ -1,0 +1,136 @@
+import 'package:flutter/material.dart';
+
+void main() {
+  runApp(MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      title: 'Nhóm Dev',
+      theme: ThemeData(primarySwatch: Colors.blue),
+      home: HomePage(),
+    );
+  }
+}
+
+class Member {
+  final String name;
+  final String role;
+  final String studentId;
+  final String dob;
+
+  Member(this.name, this.role, this.studentId, this.dob);
+}
+
+class HomePage extends StatelessWidget {
+  final List<Member> members = [
+    Member("Phạm Bá Việt Anh", "Leader", "20223579", "12/09/2004"),
+    Member("Nguyễn Công Hoan", "Backend", "20223250", "16/09/2004"),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text("Nhóm 6"),
+        centerTitle: true,
+      ),
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          int crossAxisCount = constraints.maxWidth > 600 ? 2 : 1;
+
+          return GridView.builder(
+            padding: EdgeInsets.all(10),
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: crossAxisCount,
+              childAspectRatio: 3.5,
+              crossAxisSpacing: 10,
+              mainAxisSpacing: 10,
+            ),
+            itemCount: members.length,
+            itemBuilder: (context, index) {
+              return MemberCard(member: members[index]);
+            },
+          );
+        },
+      ),
+    );
+  }
+}
+
+class MemberCard extends StatelessWidget {
+  final Member member;
+
+  const MemberCard({required this.member});
+
+  void showDetail(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: Text(member.name),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text("Vai trò: ${member.role}"),
+            Text("MSSV: ${member.studentId}"),
+            Text("Ngày sinh: ${member.dob}"),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text("Đóng"),
+          )
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: () => showDetail(context),
+      child: Card(
+        elevation: 5,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(15),
+        ),
+        child: Row(
+          children: [
+            SizedBox(width: 10),
+            CircleAvatar(
+              radius: 30,
+              backgroundColor: Colors.blue[100],
+              child: Text(
+                member.name[0], // chữ cái đầu
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+              ),
+            ),
+            SizedBox(width: 15),
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    member.name,
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  Text("Vai trò: ${member.role}"),
+                  Text("MSSV: ${member.studentId}"),
+                  Text("NS: ${member.dob}"),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
